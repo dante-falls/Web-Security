@@ -69,6 +69,7 @@ Example:
 ```
 POST /feedback HTTP/1.1
 Host: example.com
+Content-Type: application/x-www-form-urlencoded
 Content-Length: 20
 
 hellothisis20bytesok
@@ -79,16 +80,15 @@ hellothisis20bytesok
 Example:
 
 ```
-POST /feedback HTTP/1.1
-Host: example.com
+POST /search HTTP/1.1
+Host: normal-website.com
+Content-Type: application/x-www-form-urlencoded
 Transfer-Encoding: chunked
 
-20
-hellothisis20bytesok
+b
+q=smuggling
 0
 ```
-
-Now image
 
 Attacker sends a request<br></br>▼<br></br> request reaches Reverse Proxy - uses TE<br></br>▼<br></br>Reverse Proxy sends request to Backend Server - uses CL
 
