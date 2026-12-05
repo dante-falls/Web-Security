@@ -96,13 +96,11 @@ This is where terms like TE.CL and CL.TE come from.
 
 **TE.CL**
 
-Front-end: Transfer-Encoding
-Back-end:  Content-Length
+Front-end: Transfer-Encoding<br></br>Back-end:  Content-Length
 
 **CL.TE**
 
-Front-end: Content-Length
-Back-end:  Transfer-Encoding
+Front-end: Content-Length<br></br>Back-end:  Transfer-Encoding
 
 <h3>Contection: keep-alive</h3>
 
