@@ -1,0 +1,111 @@
+<h1>What Is HTTP Request Smuggling? - FOR EDUCATIONAL PURPOSES ONLY</h1>
+
+**Metaphoric Explanation**
+
+Imagine there are two people reading the same package.
+
+You hand a package to a receptionist, who then gives it to a warehouse worker.
+
+The receptionist says:
+“This package ends when I reach the special marker.”
+
+The warehouse worker says:
+“Nope. I don't care about that marker. I was told the package is exactly 100 bytes long.”
+
+Now imagine you deliberately make the package confusing:
+
+<mark>[Package-A][Package-B]</mark>
+
+The receptionist and warehouse worker can disagree about where the package ends.
+
+The receptionist thinks:
+“That's all one package.”
+
+But the warehouse worker thinks:
+“Package A ended here. Oh! There's another package waiting!”
+
+So you have smuggled Package B inside Package A.
+
+HTTP Request Smuggling works the same way. The proxy and backend disagree on where an HTTP request ends, allowing you to smuggle in another request.
+
+**Technical Explanation**
+
+Most modern applications work something like this:
+
+You send an HTTP request<br></br>▼<br></br>Your request reaches the [Reverse Proxy / Load Balancer]<br></br>▼<br></br>The proxy sends your request to the [Web Server]<br></br>▼<br></br>Web server sends your request to the [Application]
+
+Proxy thinks:
+
+┌──────────── Request 1 ────────────┐
+                                  END
+
+
+Backend thinks:
+
+┌──────── Request 1 ────────┐┌── Request 2 ──┐
+                            END               ...
+
+
+That second request is the smuggled request.
+
+And here's the scary part:
+
+the smuggled request may get processed as if it came from somebody else.
+
+That's why request smuggling can become things like:
+- bypassing access controls
+- poisoning another user's request
+- stealing credentials/session information
+- cache poisoning
+- performing actions with another user's privileges
+
+
+HTTP/1.1 has two important ways of determining where a request body ends:
+
+1. Content-Length: 20 - this means the request body has exactly 20 bytes. The server reads 'hellothisis20bytesok' and considers the request complete.
+
+Example:
+
+```
+POST /feedback HTTP/1.1
+Host: example.com
+Content-Length: 20
+
+hellothisis20bytesok
+```
+
+2. Transfer-Encoding: chunked - the request body will be sent as chunked encoding. The 20 means 'the next chunk contains 20 bytes'...then you send the content...then the 0 means 'the chunked body has ended'
+
+Example:
+
+```
+POST /feedback HTTP/1.1
+Host: example.com
+Transfer-Encoding: chunked
+
+20
+hellothisis20bytesok
+0
+```
+
+Now image
+
+Attacker sends a request<br></br>▼<br></br> request reaches Reverse Proxy - uses TE<br></br>▼<br></br>Reverse Proxy sends request to Backend Server - uses CL
+
+This is where terms like TE.CL and CL.TE come from.
+
+**TE.CL**
+
+Front-end: Transfer-Encoding
+Back-end:  Content-Length
+
+**CL.TE**
+
+Front-end: Content-Length
+Back-end:  Transfer-Encoding
+
+<h3>Contection: keep-alive</h3>
+
+When you send a request with the **Connection: close** header, the connection dies after the request. That's not useful if we want to smuggle another request into that connection.
+
+When you send a request with the **Connection: keep-alive** header, the TCP connection remains alive.
