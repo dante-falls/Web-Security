@@ -102,6 +102,31 @@ Front-end: Transfer-Encoding<br></br>Back-end:  Content-Length
 
 Front-end: Content-Length<br></br>Back-end:  Transfer-Encoding
 
+**TE.TE**
+
+TE.TE behavior: obfuscating the TE header
+
+Here, the front-end and back-end servers both support the Transfer-Encoding header, but one of the servers can be induced not to process it by obfuscating the header in some way.
+
+There are potentially endless ways to obfuscate the Transfer-Encoding header. For example:
+
+```
+Transfer-Encoding: xchunked
+
+Transfer-Encoding : chunked
+
+Transfer-Encoding: chunked
+Transfer-Encoding: x
+
+Transfer-Encoding:[tab]chunked
+
+[space]Transfer-Encoding: chunked
+
+X: X[\n]Transfer-Encoding: chunked
+
+Transfer-Encoding
+: chunked
+```
 <h3>Contection: keep-alive</h3>
 
 When you send a request with the **Connection: close** header, the connection dies after the request. That's not useful if we want to smuggle another request into that connection.
