@@ -73,12 +73,7 @@ Content-Length: 11
 ```
 
 These responses are interesting. It seems we were able to cause a desync using a parser dissagreement meant for TE.CL, even though the lab infrastructure is CL.TE. If we think about how CL.TE works, then this makes sense.
-If the environment was TE.CL, then the front-end would frame the request finished at the 0 terminator, and then the backend would read the content-length of 6 and ingest the entire request ```0\r\n\r\nX```. This would not
-cause any errors for a TE.CL front-end backend. However, because the lab is CL.TE, the front-end sees the content length of 6 and parses bytes up until ```0\r\n\r\nX``` which is all 6 bytes allotted by the content-length.
-The back-end then frames the request using the chunked data. The back-end sees the ```0\r\n\r\n``` which is a chunk terminator, and decides the request is done. This leaves the X byte, which gets appended to the next server
-request, causing a desync and leading to our 404.
-
-The X got appended to our next request, which gave us a 404 because of the invalid path. Therefore, we can infer that we are interacting with a CL.TE front-end back-end.
+If the environment was TE.CL, then the front-end would frame the request finished at the ```0\r\n\r\n``` terminator (which is only 5 bytes) and not forward the 'X' value to the back-end. Then the backend, expecting 6 bytes of data according to the content-length, would  eventually timeout because it only receives 5 bytes of data and waits for the last byte. However, because the lab is CL.TE, the front-end sees the content length of 6 and parses bytes up until ``0\r\n\r\nX``` which is all 6 bytes allotted by the content-length. The back-end then frames the request using the chunked data. The back-end sees the ```0\r\n\r\n``` which is a chunk terminator, and decides the request is done. This leaves the X byte, which gets appended to the next server request which is why we get a 404. The 2nd request with the appended 'X' value is below to visualize what happens to the extra 'X' byte.
 
 ```
 XPOST / HTTP/1.1
