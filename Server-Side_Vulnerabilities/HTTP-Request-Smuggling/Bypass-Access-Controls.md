@@ -2,6 +2,8 @@
 
 <h1>Exploiting HTTP request smuggling to bypass front-end security controls, CL.TE vulnerability</h1>
 
+**Ignore The Fact That The Lab Environment Hostname Changes...The Lab Kept Dying So I Had To Launch A New Lab Which Gives A New Hostname**
+
 The lab environment involves a front-end and back-end server, and the front-end server doesn't support chunked encoding. There's an admin panel at /admin, but the front-end server blocks access to it.
 
 1. Use Timing Attacks to verify the infrastructure is CL.TE
