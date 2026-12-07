@@ -1,5 +1,45 @@
 <h1>What Is HTTP Request Smuggling? - FOR EDUCATIONAL PURPOSES ONLY</h1>
 
+<img width="730" height="692" alt="image" src="https://github.com/user-attachments/assets/0a81dcf5-0a99-4f5e-8a73-bbf041ea9219" />
+
+[Classic HTTP/1.1 variants]
+
+	CL.TE – Front‑end uses Content‑Length, back‑end uses Transfer‑Encoding.
+
+	TE.CL – Front‑end uses Transfer‑Encoding, back‑end uses Content‑Length.
+
+	TE.TE – Both sides use Transfer‑Encoding, but obfuscation (e.g., duplicate or malformed TE values) causes disagreement.
+
+
+[HTTP/2 → HTTP/1.1 downgrade variants]
+
+	H2.CL – HTTP/2 → HTTP/1.1 with Content‑Length framing.
+
+	H2.TE – HTTP/2 → HTTP/1.1 with Transfer‑Encoding framing.
+
+	H2.0 – HTTP/2 body ignored/desynchronization.
+
+	CL.0 – Origin ignores Content‑Length.
+
+	0.CL – Front‑end ignores Content‑Length.
+
+
+[Other modern/edge cases]
+
+	TE.0 – Transfer‑Encoding with zero‑length chunk tricks.
+
+	Pause‑based desync – Using TCP pause frames to manipulate framing.
+
+	Chunk‑extension smuggling – CVE‑2025‑55315 style exploits.
+
+	Browser‑powered desync – Client‑side manipulation of request framing.
+
+	Request tunnelling – Using multiple proxies to bypass controls.
+
+	Response queue poisoning – Injecting malicious responses into the backend queue.
+
+
+
 **Metaphoric Explanation**
 
 Imagine there are two people reading the same package.
@@ -127,8 +167,3 @@ X: X[\n]Transfer-Encoding: chunked
 Transfer-Encoding
 : chunked
 ```
-<h3>Contection: keep-alive</h3>
-
-When you send a request with the **Connection: close** header, the connection dies after the request. That's not useful if we want to smuggle another request into that connection.
-
-When you send a request with the **Connection: keep-alive** header, the TCP connection remains alive.
