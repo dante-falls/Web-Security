@@ -21,7 +21,7 @@ bytes from our smuggled request, that user's request will be considered the rema
 
 <h2>Scenario</h2>
 
-The lab environment has a front-end that prefers Content-Length to frame request boundaries, and a back-end that prefers Transfer-Encoding. The lab is vulnerable to CL.TE HTTP Request Desynchronization. This allows us to
+The lab environment has a front-end that prefers Content-Length to frame request boundaries, and a back-end that prefers Transfer-Encoding. The lab is vulnerable to CL.TE HTTP Desynchronization. This allows us to
 smuggle a POST request that posts a comment, but the content-length will be larger then the content length of the actual POST, so the server will wait for the remaining bytes and potentially write the next server request
 as our comment body.
 
