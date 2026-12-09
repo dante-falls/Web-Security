@@ -101,7 +101,7 @@ POST / HTTP/1.1
 Host: 0a220049040473f589c32c9b00040015.web-security-academy.net
 Cookie: session=BkcVreIdiwiEgkUxwQdhVTvGnSogl7dX
 Content-Type: application/x-www-form-urlencoded
-Content-Length: 181
+Content-Length: 113
 Transfer-Encoding: chunked
 
 0
