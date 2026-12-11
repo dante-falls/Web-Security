@@ -167,3 +167,19 @@ X: X[\n]Transfer-Encoding: chunked
 Transfer-Encoding
 : chunked
 ```
+
+<h1>HTTP2 Request Smuggling</h1>
+
+Request smuggling is fundamentally about exploiting discrepancies between how different servers interpret the length of a request. HTTP/2 introduces a single, robust mechanism for doing this, which has long been thought to make it inherently immune to request smuggling.
+
+HTTP/2 messages are sent over the wire as a series of separate "frames". Each frame is preceded by an explicit length field, which tells the server exactly how many bytes to read in. Therefore, the length of the request is the sum of its frame lengths.
+
+<h2>HTTP/2 Downgrading</h2>
+
+HTTP/2 downgrading is the process of rewriting HTTP/2 requests using HTTP/1 syntax to generate an equivalent HTTP/1 request. Web servers and reverse proxies often do this in order to offer HTTP/2 support to clients while communicating with back-end servers that only speak HTTP/1.
+
+<img width="835" height="272" alt="image" src="https://github.com/user-attachments/assets/6bb85331-ff54-4d3b-bf50-9cf1f190be61" />
+
+<img width="837" height="318" alt="image" src="https://github.com/user-attachments/assets/469ceac8-0890-4b58-b210-9eff4389a7fa" />
+
+
