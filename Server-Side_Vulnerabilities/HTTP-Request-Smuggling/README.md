@@ -183,3 +183,106 @@ HTTP/2 downgrading is the process of rewriting HTTP/2 requests using HTTP/1 synt
 <img width="837" height="318" alt="image" src="https://github.com/user-attachments/assets/469ceac8-0890-4b58-b210-9eff4389a7fa" />
 
 
+<h2>H2.CL HTTP Request Smuggling</h2>
+
+### H2.CL HTTP Request Smuggling
+
+**H2.CL** occurs when an HTTP/2 frontend downgrades a request to HTTP/1.1, but the frontend and backend disagree about where the request ends.
+
+HTTP/2 uses its **DATA frame length** to determine how much data belongs to the request. However, an attacker may be able to supply a misleading `Content-Length` value that is carried into the downgraded HTTP/1.1 request.
+
+
+**Example:**
+
+```http
+:method: POST
+:path: /
+:authority: target.example
+content-length: 0
+
+GET /admin HTTP/1.1
+Host: target.example
+```
+
+Conceptually:
+
+```text
+HTTP/2 request
+      │
+      │ DATA frames contain:
+      │ "GET /admin HTTP/1.1..."
+      │
+      ▼
+HTTP/2 Frontend
+      │
+      │ Downgrades to HTTP/1.1
+      │ Content-Length: 0
+      ▼
+HTTP/1.1 Backend
+      │
+      │ Reads 0 bytes as the request body
+      │
+      ▼
+GET /admin HTTP/1.1
+      │
+      │ May be interpreted as
+      │ a separate HTTP/1.1 request
+```
+
+The desynchronization occurs because **the HTTP/2 frontend considers the DATA-frame contents part of the HTTP/2 request, while the downgraded HTTP/1.1 backend uses `Content-Length: 0` and may interpret the remaining bytes as a new request**.
+
+**Key takeaway:** H2.CL is a request-boundary desynchronization caused by a mismatch between **HTTP/2 framing** and the **`Content-Length` used by the downgraded HTTP/1.1 backend**.
+
+
+<h2>H2.TE HTTP Request Smuggling</h2>
+
+**H2.TE** occurs when an HTTP/2 frontend accepts a `Transfer-Encoding: chunked` header and passes it to an HTTP/1.1 backend during protocol downgrading.
+
+`Transfer-Encoding: chunked` is incompatible with HTTP/2, so a properly implemented frontend should reject or strip this header. If it fails to do so, the downgraded HTTP/1.1 backend may interpret the request as chunked.
+
+**Example:**
+
+```http
+:method: POST
+:path: /
+:authority: target.example
+transfer-encoding: chunked
+
+0
+
+GET /admin HTTP/1.1
+Host: target.example
+```
+
+Conceptually:
+
+```text
+HTTP/2 request
+      │
+      │ transfer-encoding: chunked
+      │
+      │ DATA frames contain:
+      │ "0\r\n\r\nGET /admin HTTP/1.1..."
+      ▼
+HTTP/2 Frontend
+      │
+      │ Fails to strip Transfer-Encoding
+      │
+      │ Downgrades to HTTP/1.1
+      ▼
+HTTP/1.1 Backend
+      │
+      │ Transfer-Encoding: chunked
+      │
+      │ Sees a zero-length chunk
+      │ and considers the first request finished
+      ▼
+GET /admin HTTP/1.1
+      │
+      │ May be interpreted as
+      │ a separate request
+```
+
+The desynchronization occurs because **the HTTP/2 frontend uses HTTP/2's DATA-frame boundaries, while the downgraded HTTP/1.1 backend uses `Transfer-Encoding: chunked` to determine where the request ends**. The `0` chunk tells the backend that the first request is complete, leaving the following bytes to potentially become a second request.
+
+**Key takeaway:** H2.TE is essentially an HTTP/2-to-HTTP/1.1 downgrade vulnerability where a forbidden `Transfer-Encoding: chunked` header survives the downgrade and causes the backend to interpret the request using chunked encoding.
