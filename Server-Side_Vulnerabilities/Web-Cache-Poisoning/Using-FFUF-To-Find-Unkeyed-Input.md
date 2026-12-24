@@ -1,8 +1,9 @@
 <h1>Using FFUF to Identify Unkeyed Inputs</h1>
 
-**You don't necessarily need Param Miner to find unkeyed inputs. You can use FFUF with multiple variables. Test whether any of the headers cause your input to be reflected in the HTTP Response.**
+**You don't necessarily need Param Miner to find unkeyed inputs. You can use FFUF with multiple variables. Test whether any of the headers cause your input to be reflected in the HTTP Response. Obviously, input reflection
+is not the only way to identify an unkeyed input, so don't stop testing if this doesn't work. I just wanted a way to do it without Param Miner**
 
-1. You need a variable for the list of headers you want to test
+## 1. You need a variable for the list of headers you want to test
 
 ```
 └─$ head -n 10 /home/redacted/Bug_Bounty/SecLists/Fuzzing/capitalized-list-of-headers-to-test-for-unkeyed-inputs.txt 
@@ -18,21 +19,29 @@ Access-Control-Allow-Methods
 Access-Control-Allow-Origin
 ```
 
-2. You also need a variable for the list of cache busters in order to give each request a unique cache buster
+## 2. You also need a variable for the list of cache busters in order to give each request a unique cache buster
 
 ```
-└─$ head -n 10 cache-busters.txt                                                                                    
-LedpHozzVJmGMKVy
-onj552TVorYfXabZ
-R4zxyeaFpJ4qddJK
-Tk86S4WOfujy1TJQ
-Kufzz7pdzvKYOJt7
-aCTZteWWfqxHCDFf
-oq5Ojh1MEKacykKA
-0hFkKyTYrSygNEow
-UxyApdgLUNkBMsGh
-g1NpFXXHaO4N9jLA
+└─$ python3 cache-buster-generator.py -n 1219
+Generated 1219 unique cache busters.
+Saved to: cache-busters.txt
+```                                                                                                                                     
+
 ```
+└─$ head -n 10 cache-busters.txt
+tFDQGAvc8Q1cbc1Y
+tw9Lrcz5gVcTFUF0
+sbodko6rx0NnCEzK
+qeX89vzhKRv0i9qK
+j0wdcyLetwQQ2i6B
+ucvW3STu5JiS9wdT
+OifrZMgs3nUmPOaP
+IYWVtfx4n11ELLSe
+DqE9PHMRCc5lBbma
+OewvJQinFn6J8YwJ
+```
+
+## 3. Use FFUF to Identify Headers That Reflect Your Input Into The Response
 
 └─$ ffuf -request ffuf-request.txt -w /home/redacted/Bug_Bounty/SecLists/Fuzzing/capitalized-list-of-headers-to-test-for-unkeyed-inputs.txt:UNKEYEDZ -w cache-busters.txt:BUSTERZ -mr 'example69420.com' -t 10 -p .1 -mode pitchfork                           
 
