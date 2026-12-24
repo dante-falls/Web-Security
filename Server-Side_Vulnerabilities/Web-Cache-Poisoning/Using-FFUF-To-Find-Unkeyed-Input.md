@@ -1,7 +1,11 @@
 <h1>Using FFUF to Identify Unkeyed Inputs</h1>
 
-**You don't necessarily need Param Miner to find unkeyed inputs. You can use FFUF with multiple variables. Test whether any of the headers cause your input to be reflected in the HTTP Response. Obviously, input reflection
-is not the only way to identify an unkeyed input, so don't stop testing if this doesn't work. I just wanted a way to do it without Param Miner**
+**You don't necessarily need Param Miner to find unkeyed inputs. You can use FFUF with multiple variables.**
+
+-Test whether any of the headers cause your input to be reflected in the HTTP Response. Obviously, input reflection is not the only way to identify an unkeyed input, so don't stop testing if this doesn't work.
+
+-You can also test for differential responses. If you usually get a response size of 1070, this likely means the input is not unkeyed. Filter on sizes, words, response times, and lines until you get a different response with
+one of your headers.
 
 ## 1. You need a variable for the list of headers you want to test
 
